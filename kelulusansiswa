@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengumuman Kelulusan SMP Negeri 35 Buton Tengah</title>
+<style>
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+.box { max-width: 600px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+h2 { color: #0b4ea2; margin-bottom: 5px; font-size: 24px; }
+h3 { margin-top: 0; color: #333; font-size: 18px; }
+.p-tahun { color: #666; font-size: 14px; margin-bottom: 25px; }
+input { padding: 12px; width: 65%; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; outline: none; transition: 0.3s; }
+input:focus { border-color: #0b4ea2; }
+button { padding: 12px 20px; background: #0b4ea2; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; margin-left: 5px; }
+button:hover { background: #083d82; }
+#hasil { margin-top: 25px; padding: 15px; border-radius: 8px; font-size: 16px; text-align: left; display: none; }
+.info-siswa { margin-bottom: 8px; border-bottom: 1px dashed #eee; padding-bottom: 8px; }
+.status-lulus { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 18px; margin-top: 15px; }
+.status-tidak { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 18px; margin-top: 15px; }
+.status-error { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; padding: 15px; border-radius: 8px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2>PENGUMUMAN KELULUSAN</h2>
+  <h3>SMP NEGERI 35 BUTON TENGAH</h3>
+  <p class="p-tahun">Tahun Pelajaran 2025/2026</p>
+  
+  <div style="display: flex; justify-content: center; align-items: center;">
+    <input type="number" id="nisn" placeholder="Masukkan NISN Siswa...">
+    <button onclick="cek()">Cari</button>
+  </div>
+  
+  <div id="hasil"></div>
+</div>
+
+<script>
+// Data siswa sudah dibersihkan dari format desimal agar pencarian akurat
+const data = [
+  {"NO": 1, "NAMA SISWA": "AGUS RAMADHAN", "NISN": "111160948", "NIS": "18", "STATUS": "TIDAK LULUS"},
+  {"NO": 2, "NAMA SISWA": "ARINI", "NISN": "114502582", "NIS": "19", "STATUS": "LULUS"},
+  {"NO": 3, "NAMA SISWA": "AZHAR", "NISN": "114289900", "NIS": "20", "STATUS": "LULUS"},
+  {"NO": 4, "NAMA SISWA": "DELVIA", "NISN": "113524331", "NIS": "21", "STATUS": "LULUS"},
+  {"NO": 5, "NAMA SISWA": "FAZRIL", "NISN": "113829038", "NIS": "22", "STATUS": "LULUS"},
+  {"NO": 6, "NAMA SISWA": "FEBRY ANSYA", "NISN": "114106127", "NIS": "23", "STATUS": "LULUS"},
+  {"NO": 7, "NAMA SISWA": "HABIL", "NISN": "116057964", "NIS": "25", "STATUS": "LULUS"},
+  {"NO": 8, "NAMA SISWA": "HAFIZ ABDUL RAHIM", "NISN": "119590142", "NIS": "52", "STATUS": "LULUS"},
+  {"NO": 9, "NAMA SISWA": "ILANI HASANA", "NISN": "115610137", "NIS": "26", "STATUS": "LULUS"},
+  {"NO": 10, "NAMA SISWA": "MISNA", "NISN": "3119923605", "NIS": "28", "STATUS": "LULUS"},
+  {"NO": 11, "NAMA SISWA": "MUHAMMAD TAUFIK", "NISN": "118906075", "NIS": "29", "STATUS": "LULUS"},
+  {"NO": 12, "NAMA SISWA": "NABILA ANANDA PUTRI", "NISN": "113341380", "NIS": "30", "STATUS": "LULUS"},
+  {"NO": 13, "NAMA SISWA": "RAHMAT ADITYA", "NISN": "111737832", "NIS": "31", "STATUS": "LULUS"},
+  {"NO": 14, "NAMA SISWA": "SAFIRA", "NISN": "118225699", "NIS": "32", "STATUS": "LULUS"},
+  {"NO": 15, "NAMA SISWA": "SASKIA", "NISN": "117542327", "NIS": "33", "STATUS": "LULUS"},
+  {"NO": 16, "NAMA SISWA": "SYIHABUDIN BHM", "NISN": "104251988", "NIS": "78", "STATUS": "LULUS"},
+  {"NO": 17, "NAMA SISWA": "WA FIYANTI", "NISN": "116496649", "NIS": "34", "STATUS": "LULUS"},
+  {"NO": 18, "NAMA SISWA": "YASNI", "NISN": "113431903", "NIS": "35", "STATUS": "LULUS"},
+  {"NO": 19, "NAMA SISWA": "ZUL ARVILA", "NISN": "127921916", "NIS": "36", "STATUS": "LULUS"}
+];
+
+function cek(){
+  let inputNisn = document.getElementById('nisn').value.trim();
+  let hasilDiv = document.getElementById('hasil');
+  
+  // Jika input kosong
+  if(inputNisn === "") {
+    hasilDiv.style.display = "block";
+    hasilDiv.innerHTML = `<div class="status-error">Silakan masukkan NISN terlebih dahulu.</div>`;
+    return;
+  }
+  
+  // Cari siswa berdasarkan NISN (string comparison)
+  let siswa = data.find(r => r.NISN === inputNisn);
+  
+  hasilDiv.style.display = "block";
+  
+  if(siswa){
+    let statusClass = siswa.STATUS.trim() === "LULUS" ? "status-lulus" : "status-tidak";
+    
+    hasilDiv.innerHTML = `
+      <div class="info-siswa"><b>Nama Siswa :</b> ${siswa["NAMA SISWA"]}</div>
+      <div class="info-siswa"><b>NISN :</b> ${siswa.NISN}</div>
+      <div class="info-siswa"><b>NIS :</b> ${siswa.NIS}</div>
+      <div class="${statusClass}">MOHON NYATAKAN: ${siswa.STATUS}</div>
+    `;
+  } else {
+    hasilDiv.innerHTML = `<div class="status-error">Maaf, data NISN <b>${inputNisn}</b> tidak ditemukan. Periksa kembali nomor NISN Anda.</div>`;
+  }
+}
+
+// Fitur tambahan: Bisa tekan tombol 'Enter' pada keyboard untuk cek
+document.getElementById("nisn").addEventListener("keyup", function(event) {
+  if (event.key === "Enter") {
+    cek();
+  }
+});
+</script>
+</body>
+</html>
